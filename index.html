@@ -280,6 +280,12 @@ function saveDoc(ss,name,json){
 }`;
 const gsGet=()=>{try{return JSON.parse(localStorage.getItem(GS_KEY)||'{}')}catch(e){return{}}};
 const gsPut=c=>localStorage.setItem(GS_KEY,JSON.stringify(c));
+(function(){try{const m=/[#&]cfg=([^&]+)/.exec(location.hash);if(!m)return;const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+if(o&&/^https:\/\/script\.google\.com\//.test(o.u||'')&&o.k){gsPut({u:o.u,k:o.k,t:gsGet().t});window._cfgImp=1}
+history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+function gsLink(){gsSave();const c=gsGet();if(!c.u||!c.k)return;const b=btoa(unescape(encodeURIComponent(JSON.stringify({u:c.u,k:c.k})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const base=location.protocol==='file:'?'https://noppadoncool69-cell.github.io/ACT-SALES/':location.origin+location.pathname;const l=base+'#cfg='+b;const t=$('#gsl');t.style.display='block';t.value=l;t.select();
+navigator.clipboard&&navigator.clipboard.writeText(l).then(()=>alert('คัดลอกลิงก์แล้ว ใครเปิดลิงก์นี้จะเข้าและเห็นข้อมูลทั้งหมดทันที ส่งเฉพาะคนที่ไว้ใจ'),()=>{})}
 function gsSheets(){const san=v=>{v=v==null?'':v;if(typeof v==='number')return v;v=String(v);return /^[=+\-@]/.test(v)?"'"+v:v};
 return{WEB_Customer_List:[['ลำดับ','ชื่อโรงงาน / บริษัท','นิคมอุตสาหกรรม / ที่ตั้ง','ประเภทอุตสาหกรรม','ข้อมูลติดต่อ','สถานะการติดตาม','วันที่ติดต่อล่าสุด','วันนัดติดตามผล / ข้อมูลเพิ่มเติม','กลยุทธ์เข้าหาลูกค้า'],...M.leads.map((l,i)=>[i+1,l.n,l.loc,l.ind,l.ct,l.st,l.ld,l.nt,l.ai].map(san))],
 WEB_Cases:[['วันที่รับเรื่อง','ที่มาลูกค้า','ชื่อโรงงาน / บริษัท','ผู้ติดต่อและเบอร์โทร','ข้อมูล Chiller / รายละเอียดปัญหา','ประเภทงาน','ความเร่งด่วน','สถานะเคส','ผู้รับผิดชอบ & นัดหมายถัดไป'],...M.cases.map(c=>[c.d,c.src,c.n,c.ct,c.info,c.ty,c.pr,c.st,c.own].map(san))],
@@ -291,7 +297,7 @@ function gsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',s=gsSheets(
 function gsCopy(){navigator.clipboard.writeText(GS_CODE).then(()=>alert('คัดลอกโค้ดแล้ว'),()=>{$('#gsc').select();alert('เลือกโค้ดไว้แล้ว กด Ctrl+C')})}
 function gsUI(){const c=gsGet();return`<h3>ส่งข้อมูลขึ้น Google Sheets (ทางเดียว)</h3><div class="hint">เว็บเป็นแหล่งข้อมูลหลัก ส่งขึ้นเฉพาะแท็บ WEB_Customer_List, WEB_Cases, WEB_Jobs และ WEB_Sync ไม่แตะแท็บเดิมของคุณ ถ้าแก้ในชีต เว็บจะไม่เห็น</div>
 <div class="fg"><label>ลิงก์ Web App (https://script.google.com/macros/s/.../exec)<input id="gsu" value="${esc(c.u||'')}"></label><label>รหัสลับ (ต้องตรงกับ SECRET ในสคริปต์)<input id="gsk" type="password" value="${esc(c.k||'')}"></label></div>
-<button class="bt p" onclick="gsSend()">ส่งขึ้น Google Sheets</button> <button class="bt" onclick="gsSave();dbInit()">บันทึกการตั้งค่า</button> <button class="bt" onclick="gsCsv()">ส่งออก CSV 3 ไฟล์แทน</button><div class="hint">${c.t?'ส่งคำขอล่าสุด '+new Date(c.t).toLocaleString('th-TH'):'ยังไม่เคยส่ง'}</div>
+<button class="bt p" onclick="gsSend()">ส่งขึ้น Google Sheets</button> <button class="bt" onclick="gsSave();dbInit()">บันทึกการตั้งค่า</button> <button class="bt" onclick="gsCsv()">ส่งออก CSV 3 ไฟล์แทน</button> <button class="bt" onclick="gsLink()">🔗 สร้างลิงก์ตั้งค่า (ให้คนอื่นเข้าได้เลย)</button><textarea id="gsl" readonly style="display:none;width:100%;margin-top:8px;min-height:70px;font-size:12px"></textarea><div class="hint">${c.t?'ส่งคำขอล่าสุด '+new Date(c.t).toLocaleString('th-TH'):'ยังไม่เคยส่ง'}</div>
 <details><summary class="mu">วิธีตั้งค่าครั้งแรก (ทำครั้งเดียว)</summary><ol style="font-size:13.5px;line-height:1.8"><li>เปิด <b>script.google.com</b> → โปรเจกต์ใหม่ (แนะนำให้แยกจากโปรเจกต์เดิมของชีต เพื่อไม่ชนกับระบบอัตโนมัติที่มีอยู่)</li><li>ลบโค้ดเริ่มต้น วางโค้ดจากปุ่มด้านล่าง แล้ว<b>แก้ SECRET</b>เป็นรหัสของคุณ</li><li>Deploy → New deployment → ประเภท Web app → Execute as: <b>Me</b> → Who has access: <b>Anyone</b> → Deploy → อนุญาตสิทธิ์</li><li>คัดลอก Web app URL มาวางด้านบน พร้อมรหัสลับเดียวกัน แล้วกดส่ง</li></ol><button class="bt" onclick="gsCopy()">คัดลอกโค้ด Apps Script</button><textarea id="gsc" readonly rows="8" style="font-family:monospace;font-size:12px;margin-top:6px">${esc(GS_CODE)}</textarea></details>`}
 
 function mex(){dl('ACT_my_backup_'+TD+'.json',JSON.stringify(M),'application/json');M.bk=Date.now();msv();vMy()}
