@@ -396,7 +396,7 @@ function saveDoc(ss,name,json){
     if(rows.length){const st=sh.getLastRow()+1;sh.getRange(st,1,rows.length,3).setNumberFormat('@').setValues(rows);}
   }finally{lock.releaseLock();}
 }`;
-const gsGet=()=>{try{return JSON.parse(localStorage.getItem(GS_KEY)||'{}')}catch(e){return{}}};
+const GS_DEF={"u": "https://script.google.com/macros/s/AKfycbwZwwOHysJyc5o9fuTJGxm9S0S1mKIlc5QjMc4uH4rckcMuV1VUJxPmeeKV32BFDDTM/exec", "k": "noppadon159"};const gsGet=()=>{try{const x=JSON.parse(localStorage.getItem(GS_KEY)||'{}');return(x&&x.u&&x.k)?x:GS_DEF}catch(e){return GS_DEF}};
 const gsPut=c=>localStorage.setItem(GS_KEY,JSON.stringify(c));
 (function(){try{const m=/[#&]cfg=([^&]+)/.exec(location.hash);if(!m)return;const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
 if(o&&/^https:\/\/script\.google\.com\//.test(o.u||'')&&o.k){gsPut({u:o.u,k:o.k,t:gsGet().t});window._cfgImp=1}
