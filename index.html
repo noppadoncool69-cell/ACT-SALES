@@ -244,10 +244,11 @@ let DBC=null,DBT=0,DBMSG='',DBLU=0,DLS=null;
 const DBN=['leads','cases','jobs'];
 function mlocal(){const t=JSON.stringify(M);try{localStorage.setItem(MK,t)}catch(e){}midb('put',t)}
 function dbBuild(docs){if(!DBN.some(n=>docs[n]))return null;const m=docs.meta||{v:1,n:1000,ch:0,bk:0,u:0};const o=Object.assign({},m);DBN.forEach(n=>o[n]=(docs[n]&&docs[n].items)||[]);return Array.isArray(o.leads)?o:null}
-async function dbWrite(){if(!DBC||!M)return;const u=M.u;try{DBMSG='กำลังบันทึกขึ้นที่เก็บกลาง...';dbMark();for(const n of DBN)await DBC.doc('my_'+n).set({items:M[n]});const m=Object.assign({},M);DBN.forEach(n=>delete m[n]);await DBC.doc('my_meta').set(m);DBLU=u;DBMSG='ซิงค์ข้ามเครื่องแล้ว '+new Date().toLocaleTimeString('th-TH')}catch(e){DBMSG='บันทึกกลางไม่สำเร็จ ('+((e&&e.code)||'error')+') ข้อมูลยังอยู่ในเครื่องนี้ กดสำรองข้อมูลไว้ด้วย'}dbMark()}
+async function dbWrite(){if(!DBC||!M)return;const u=M.u;try{DBMSG='กำลังบันทึกขึ้นที่เก็บกลาง...';dbMark();for(const n of DBN)await DBC.doc('my_'+n).set({items:M[n]});const m=Object.assign({},M);DBN.forEach(n=>delete m[n]);await DBC.doc('my_meta').set(m);DBLU=u;DBMSG='ซิงค์ข้ามเครื่องแล้ว '+new Date().toLocaleTimeString('th-TH');gsAutoQ()}catch(e){DBMSG='บันทึกกลางไม่สำเร็จ ('+((e&&e.code)||'error')+') ข้อมูลยังอยู่ในเครื่องนี้ กดสำรองข้อมูลไว้ด้วย'}dbMark()}
 function dbPush(){if(!DBC)return;clearTimeout(DBT);DBT=setTimeout(dbWrite,700)}
 function dbMark(){const e=document.getElementById('dbs');if(e)e.textContent=dbTxt()}
-const dbTxt=()=>DBC?'☁ '+(DBMSG||'เก็บข้อมูลกลางเปิดอยู่'):(DBMSG||'เก็บเฉพาะในเบราว์เซอร์เครื่องนี้');
+const dbTxt=()=>DBC?'☁ '+(DBMSG||'เก็บข้อมูลกลางเปิดอยู่')+(window._gst?' • ส่งขึ้นตารางในชีตล่าสุด '+new Date(window._gst).toLocaleTimeString('th-TH'):''):(DBMSG||'เก็บเฉพาะในเบราว์เซอร์เครื่องนี้');
+function gsAutoQ(){clearTimeout(window._gat);window._gat=setTimeout(async()=>{const c=gsGet();if(!c.u||!c.k||!/^https:\/\/script\.google\.com\//.test(c.u))return;try{await fetch(c.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.k,sheets:gsSheets()})});window._gst=Date.now();dbMark()}catch(e){}},2000)}
 const dbRe=()=>{if((location.hash||'').indexOf('#/my')===0)vMy()};
 function cloudCol(c){let C={};const post=async b=>{const r=await fetch(c.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:c.k},b))});const t=await r.text();let o;try{o=JSON.parse(t)}catch(e){throw{code:'bad-response'}}if(!o||o.error)throw{code:(o&&o.error)||'error'};return o};
 const load=async()=>{const o=await post({action:'load'});C=o.docs||{};return C};
