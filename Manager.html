@@ -548,7 +548,7 @@ document.addEventListener('input',e=>{if(e.target.id==='lq'){LQ=e.target.value;c
 
 const V={dash:vDash,cust:vCust,queue:vQueue,opp:vOpp,bk:vBk,my:vMy,manager:vBoss};
 function route(){if((location.hash||'').indexOf('#/manager')!==0)location.hash='#/manager';VW=true;document.body.classList.toggle('vw',VW);try{hdr()}catch(e){}try{const[a,b]=(location.hash.slice(2)||'my').split('/');document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===a));document.querySelector('.top > div:last-child').style.visibility=a==='my'?'hidden':'';if(a==='cust'&&b)vProf(decodeURIComponent(b));else(V[a]||vDash)()}catch(e){$('#m').innerHTML='<div class="wn">แสดงหน้านี้ไม่สำเร็จ แต่ข้อมูลที่บันทึกไว้ยังอยู่ ลองรีเฟรช ('+esc(e.message)+')</div>'}}
-addEventListener('hashchange',route);addEventListener('error',e=>{const m=$('#m');if(m)m.insertAdjacentHTML('afterbegin','<div class="wn">เกิดข้อผิดพลาด: '+esc(e.message)+' (ข้อมูลที่บันทึกไว้ไม่ได้รับผลกระทบ)</div>')});
+addEventListener('hashchange',e=>{if(/[#&]cfg=/.test(location.hash)){e.stopImmediatePropagation();location.reload()}});addEventListener('hashchange',route);addEventListener('error',e=>{const m=$('#m');if(m)m.insertAdjacentHTML('afterbegin','<div class="wn">เกิดข้อผิดพลาด: '+esc(e.message)+' (ข้อมูลที่บันทึกไว้ไม่ได้รับผลกระทบ)</div>')});
 (async()=>{if(!ld()){const t=await idb('get');if(t)ld(t)}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}syncNew();route()})();
 
 </script></body></html>
